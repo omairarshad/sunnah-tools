@@ -78,3 +78,13 @@ test('today Hijri header is not permanently frozen at static build time',()=>{
  assert.match(route,/visibilitychange/);
  assert.match(route,/your device’s local date/);
 });
+
+test('reverse Hijri converter starts from the visitor’s current local Hijri date, not a hard-coded June 2026 example',()=>{
+ const component=read('src/components/HijriConverter.tsx');
+ assert.match(component,/initialHijri.*gregorianToHijri\(localISODate\(\),'islamic-umalqura'\)/);
+ assert.match(component,/useState\(initialHijri\?\.year/);
+ assert.match(component,/useState\(initialHijri\?\.month/);
+ assert.match(component,/useState\(initialHijri\?\.day/);
+ assert.match(component,/Use today's Hijri date/);
+ assert.doesNotMatch(component,/\[year,setYear\]=useState\(1448\)/);
+});
