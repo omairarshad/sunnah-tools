@@ -48,5 +48,7 @@ test('tool page includes machine-readable FAQs and contextual guides',()=>{
  assert.match(page,/FAQPage/);
  assert.match(page,/mainEntity:faqItems/);
  assert.match(page,/relatedGuides/);
- assert.match(page,/Calculated for \{renderedDate\}/);
+ assert.match(page,/id="today-hijri-value">Checking current Hijri date/);
+ assert.match(page,/updateTodayHijri/);
+ assert.doesNotMatch(page,/renderedDate/);
 });
