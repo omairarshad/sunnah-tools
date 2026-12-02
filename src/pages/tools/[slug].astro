@@ -106,11 +106,6 @@ const editorialSources:Record<string,{topic:string;citations:string[]}>= {
 };
 const editorial=editorialSources[slug];
 const articleSchema=editorial?{'@context':'https://schema.org','@type':'Article',headline:seo.h1,description:seo.description,mainEntityOfPage:`https://sunnah.tools/tools/${slug}/`,author:{'@type':'Organization',name:'Sunnah Tools',url:'https://sunnah.tools/'},publisher:{'@type':'Organization',name:'Sunnah Tools',url:'https://sunnah.tools/'},about:editorial.topic,citation:editorial.citations,inLanguage:'en',isAccessibleForFree:true}:null;
-// Static hosting: publish a labelled UTC snapshot in HTML; the browser refreshes the local civil date.
-const renderedAt=new Date();
-const renderedDate=renderedAt.toISOString().slice(0,10);
-const renderedHijriRaw=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(renderedAt);
-const renderedHijri=/\bAH\b/i.test(renderedHijriRaw)?renderedHijriRaw:renderedHijriRaw+' AH';
 const enrichedDescription=seo.description;
 const guideLinks:Record<string,{url:string;label:string}>={
  prayer:{url:'/guides/prayer-time-methods/',label:'How are prayer times calculated?'},
@@ -278,7 +273,7 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
     <a href="#tahajjud-duas">Read duas</a>
     <a href="#tahajjud-rakats">Witr and rak'ahs</a>
    </nav>}
-   {slug==='hijri-converter'&&<div class="today-hijri" aria-live="polite"><strong>Today’s Hijri date</strong><p id="today-hijri-value">{renderedHijri} (calculated)</p><small id="today-hijri-note">Calculated for {renderedDate} (UTC) using Umm al-Qura. Local moon sighting and sunset may give a different date.</small></div>}
+   {slug==='hijri-converter'&&<div class="today-hijri" aria-live="polite"><strong>Today’s Hijri date</strong><p id="today-hijri-value">Checking current Hijri date…</p><small id="today-hijri-note">Calculated using your device’s current local date and the Umm al-Qura calendar. Local moon sighting and sunset may give a different religious date.</small></div>}
    <section id={slug==='tahajjud-time'?'tahajjud-calculator':slug==='prayer-times'?'prayer-calculator':slug==='qibla-finder'?'qibla-calculator':slug==='zakat-calculator'?'zakat-calculator':slug==='fasting-times'?'fasting-calculator':slug==='hijri-converter'?'hijri-calculator':slug==='quran-planner'?'quran-calculator':slug==='ramadan-timetable'?'ramadan-calendar':slug==='ramadan-countdown'?'countdown-calculator':slug==='laylatul-qadr-nights'?'qadr-calculator':slug==='white-days-calendar'?'white-calculator':slug==='fasting-tracker'?'fasting-history-calculator':slug==='fidya-calculator'?'fidya-calculator-panel':slug==='kaffarah-calculator'?'kaffarah-calculator-panel':slug==='fitrana-calculator'?'fitrana-deep-calculator':slug==='gold-zakat-calculator'?'gold-deep-calculator':slug==='nisab-calculator'?'nisab-deep-calculator':slug==='zakat-anniversary-calculator'?'hawl-deep-calculator':slug==='zakat-stocks-crypto'?'invest-deep-calculator':slug==='qurbani-share-calculator'?'qurbani-deep-calculator':slug==='prayer-times-widget'?'widget-deep-calculator':slug==='printable-prayer-chart'?'chart-deep-calculator':slug==='salah-tracker'?'salah-deep-calculator':slug==='qada-prayer-calculator'?'qada-deep-calculator':slug==='prayer-rakats-chart'?'rakats-deep-calculator':slug==='quran-juz-finder'?'juz-guide-calculator':slug==='hifz-tracker'?'hifz-guide-calculator':slug==='daily-adhkar'?'adhkar-guide-calculator':slug==='tasbih-counter'?'tasbih-guide-calculator':slug==='islamic-age'?'age-guide-calculator':slug==='travel-prayer-guide'?'travel-deep-calculator':slug==='islamic-events-calendar'?'events-deep-calculator':slug==='printable-hijri-calendar'?'hijri-print-deep-calculator':slug==='dhul-hijjah-planner'?'dhul-deep-calculator':slug==='halal-additives-checker'?'additives-deep-calculator':slug==='umrah-packing-checklist'?'packing-deep-calculator':slug==='tawaf-sai-counter'?'tawaf-deep-calculator':undefined} aria-label={tool.name} class="tool-panel">
     <div class="tool-inner"><ToolApp slug={slug} client:only="react"/></div>
    </section>
@@ -356,12 +351,25 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemL
  enhanceToolKnowledge(document);
  const todayDate=document.querySelector<HTMLElement>('#today-hijri-value');
  const todayNote=document.querySelector<HTMLElement>('#today-hijri-note');
- if(todayDate){try{
-  const formatter=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
-  const formatted=formatter.format(new Date());
-  todayDate.textContent=(/\bAH\b/i.test(formatted)?formatted:formatted+' AH')+' (calculated)';
-  if(todayNote)todayNote.textContent="The date is calculated using Umm al-Qura. Local moon sighting and sunset may give a different date.";
- }catch{todayDate.textContent='Use the date converter to check the current Hijri date.'}}
+ if(todayDate){
+  const updateTodayHijri=()=>{
+   try{
+    const now=new Date();
+    const hijri=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now);
+    const gregorian=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(now);
+    todayDate.textContent=(/\bAH\b/i.test(hijri)?hijri:hijri+' AH')+' (calculated)';
+    if(todayNote)todayNote.textContent='Calculated for '+gregorian+' (your device’s local date) using Umm al-Qura. Local moon sighting and sunset may give a different religious date.';
+   }catch{
+    todayDate.textContent='Current date unavailable in this browser.';
+    if(todayNote)todayNote.textContent='Use the date converter below and confirm important dates with your local religious authority.';
+   }
+  };
+  updateTodayHijri();
+  // Keep an open tab accurate when the local day changes or the user returns to it.
+  window.setInterval(updateTodayHijri,60_000);
+  window.addEventListener('focus',updateTodayHijri);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTodayHijri()});
+ }
  const share=document.querySelector<HTMLButtonElement>('#share-current-tool');
  const feedback=document.querySelector<HTMLElement>('#share-feedback');
  const slug=window.location.pathname.split('/').filter(Boolean).pop()??'';

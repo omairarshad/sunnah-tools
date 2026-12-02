@@ -67,3 +67,14 @@ test('converter and substantial source-linked guide render in the Hijri tool rou
  const seo=read('src/data/toolSeo.ts');
  assert.match(seo,/Hijri Date Converter – Today, Umm al-Qura & Civil Calendar/);
 });
+
+test('today Hijri header is not permanently frozen at static build time',()=>{
+ const route=read('src/pages/tools/[slug].astro');
+ assert.doesNotMatch(route,/renderedAt=new Date\(\)|renderedHijri|renderedDate/);
+ assert.match(route,/id="today-hijri-value">Checking current Hijri date/);
+ assert.match(route,/const updateTodayHijri=/);
+ assert.match(route,/new Date\(\)/);
+ assert.match(route,/window\.setInterval\(updateTodayHijri,60_000\)/);
+ assert.match(route,/visibilitychange/);
+ assert.match(route,/your device’s local date/);
+});

@@ -114,8 +114,10 @@ for(const guide of ['hijri-calendar-and-moon-sighting','zakat-nisab-and-fitrana'
  assert(read('guides/'+guide+'/index.html').includes('editorial-guide'),`Guide page missing: ${guide}`);
  assert(sitemap.includes('/guides/'+guide+'/'),`Guide missing from sitemap: ${guide}`);
 }
-assert(read('tools/hijri-converter/index.html').includes('today-hijri-value'),'Current Hijri date answer missing');
-assert(read('tools/hijri-converter/index.html').includes('Calculated for'),'Calculated Hijri date must be present in static HTML');
+const hijriLanding=read('tools/hijri-converter/index.html');
+assert(hijriLanding.includes('today-hijri-value'),'Current Hijri date answer missing');
+assert(hijriLanding.includes('Checking current Hijri date'),'Hijri page must show a safe placeholder before browser date calculation');
+assert(!/id="today-hijri-value">[^<]*[0-9]{4}[^<]*<\/p>/.test(hijriLanding),'Do not freeze a build-time Hijri date in static HTML');
 const typeLab=read('font-lab/index.html');
 assert(typeLab.includes('noindex,nofollow'),'Typography comparison must be noindexed');
 assert(typeLab.includes('font-preview=petrona-karla')&&typeLab.includes('font-preview=alegreya-family')&&typeLab.includes('font-preview=eczar-plex'),'Three typography previews must be linked');
