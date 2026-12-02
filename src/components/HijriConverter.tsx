@@ -15,7 +15,8 @@ export default function HijriConverter(){
  const [calendar,setCalendar]=useState<Method>('islamic-umalqura');
  const [gregorian,setGregorian]=useState(()=>localISODate());
  const [afterSunset,setAfterSunset]=useState(false);
- const [year,setYear]=useState(1448),[month,setMonth]=useState(1),[day,setDay]=useState(1);
+ const [initialHijri]=useState(()=>gregorianToHijri(localISODate(),'islamic-umalqura'));
+ const [year,setYear]=useState(initialHijri?.year??1448),[month,setMonth]=useState(initialHijri?.month??1),[day,setDay]=useState(initialHijri?.day??1);
  const [message,setMessage]=useState('');
  const comparison=others(calendar);
  const adjusted=direction==='to-hijri'?(afterSunset?shiftGregorianDate(gregorian,1):gregorian):null;
@@ -77,6 +78,10 @@ export default function HijriConverter(){
     <label>Hijri month<select value={month} onChange={event=>{setMonth(Number(event.target.value));setMessage('')}}>{HIJRI_MONTH_NAMES.map((name,index)=><option key={name} value={index+1}>{index+1} · {name}</option>)}</select></label>
     <label>Hijri day<input type="number" min="1" max="30" step="1" value={day} onChange={event=>{setDay(Number(event.target.value));setMessage('')}}/></label>
    </div>
+   <div className="hijri-converter-actions"><button type="button" className="secondary" onClick={()=>{
+    const today=gregorianToHijri(localISODate(),calendar);
+    if(today){setYear(today.year);setMonth(today.month);setDay(today.day);setMessage('Today’s calculated Hijri date selected.')}
+   }}>Use today's Hijri date</button></div>
    {reverse?<>
     <div className="hijri-primary-result" role="status"><span>{heading}</span><strong>{readableDate(reverse)}</strong><small>Gregorian civil date · {reverse}</small></div>
     <div className="hijri-compare-grid"><div><span>{heading}</span><strong>{reverse}</strong></div><div><span>{HIJRI_CALENDAR_METHODS[comparison]}</span><strong>{reverseCompare??'Invalid day for that calendar'}</strong></div></div>
